@@ -24,6 +24,7 @@ java {
 
 application {
     mainClass = 'at.ac.hcw.App'
+    applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
 }
 
 dependencies {

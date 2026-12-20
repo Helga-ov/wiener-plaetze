@@ -8,6 +8,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
+import at.ac.hcw.ui.Motion;
+import at.ac.hcw.ui.Theme;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -22,6 +24,8 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) {
+        Theme.loadFonts(Theme.FONTS);
+        Motion.init();
         new Controller(new Model()).start(stage);
     }
 

@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import at.ac.hcw.ui.Navigator;
+import javafx.concurrent.Task;
 import javafx.stage.Stage;
 
 public class Controller {
@@ -18,7 +20,6 @@ public class Controller {
     private static final Logger LOG = Logger.getLogger(Controller.class.getName());
 
     private final Model model;
-    private View view;
     private Weights weights = Weights.equal();
     private Template template;
     private boolean templateAdjusted;
@@ -30,15 +31,23 @@ public class Controller {
     }
 
     public void start(Stage stage) {
-        view = new View(this, stage);
-        try {
-            model.load(DATA_DIR);
-            view.showWelcome();
-        } catch (IOException | RuntimeException e) {
-            LOG.log(Level.SEVERE, "Daten konnten nicht geladen werden", e);
-            view.showFatalError("Die Daten konnten nicht geladen werden. Prüfe, ob der Ordner \""
-                    + DATA_DIR.toAbsolutePath() + "\" alle Dateien enthält (siehe README).");
-        }
+        Navigator navigator = new Navigator(this, stage);
+        navigator.showLoading();
+        Task<Void> load = new Task<>() {
+            @Override
+            protected Void call() throws IOException {
+                model.load(DATA_DIR);
+                return null;
+            }
+        };
+        load.setOnSucceeded(e -> navigator.showWelcome());
+        load.setOnFailed(e -> {
+            LOG.log(Level.SEVERE, "Daten konnten nicht geladen werden", load.getException());
+            navigator.showFatalError(texts().get("error.data", DATA_DIR.toAbsolutePath()));
+        });
+        Thread thread = new Thread(load, "daten-laden");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     public Weights weights() {

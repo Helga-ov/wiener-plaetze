@@ -19,7 +19,7 @@ class TextsTest {
     void everyCategoryAndTemplateHasItsTexts() {
         Set<String> keys = Texts.keys(Locale.GERMAN);
         for (Category c : Category.values()) {
-            assertTrue(keys.containsAll(List.of("category." + c, "count." + c + ".one", "count." + c + ".many")), c.name());
+            assertTrue(keys.containsAll(List.of("category." + c, "category." + c + ".short", "count." + c + ".one", "count." + c + ".many")), c.name());
         }
         for (Template t : Template.values()) {
             assertTrue(keys.containsAll(List.of("template." + t, "template." + t + ".description", "audience." + t)), t.name());
