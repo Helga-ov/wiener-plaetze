@@ -16,6 +16,11 @@ class TextsTest {
     private final Texts de = Texts.of(Locale.GERMAN);
 
     @Test
+    void stepIndicatorText() {
+        assertEquals("Schritt 1 von 3", de.get("topbar.step", 1));
+    }
+
+    @Test
     void everyCategoryAndTemplateHasItsTexts() {
         Set<String> keys = Texts.keys(Locale.GERMAN);
         for (Category c : Category.values()) {

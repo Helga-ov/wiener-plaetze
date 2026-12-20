@@ -14,6 +14,11 @@ public final class TopBar extends HBox {
         getChildren().addAll(Ui.text(wordmark, "wordmark"), Ui.spacer(), actions);
     }
 
+    public TopBar withStep(String text) {
+        actions.getChildren().add(0, Ui.text(text, "type-caption", "step-indicator"));
+        return this;
+    }
+
     public TopBar withAction(Node action) {
         actions.getChildren().add(action);
         return this;
