@@ -1,0 +1,253 @@
+# R1.1 „Mockup-Treue“ Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Bring the R1 JavaFX app visually in line with `design/Stadtbericht-Mockup.html` (screens 1, 2, 5, 6) without adding R2 features.
+
+**Architecture:** Same MVC + `Navigator` + pages + `ui/` components as R1. Changes are mostly layout and CSS. Small model additions (footer parts, rating word, result overline) are TDD'd; layout changes are checked with FX unit tests where cheap and with screenshots against the mockup.
+
+**Tech Stack:** Java 25, Gradle 9.0 wrapper, JavaFX 27.0.1.1, AtlantaFX 3.0.0 PrimerLight, JUnit 5.
+
+**Spec:** `../design/Stadtbericht-Mockup.html` (visual truth; CSS values are in its `<style>` block) and `../design/Council-Design-Document-EN.md`. The R1 plan `docs/superpowers/plans/2026-12-20-stadtbericht-r1.md` stays valid for everything not changed here.
+
+## Global Constraints
+
+- Local git only. Work on a new branch `mockup-treue` from `main`. **Never push** to any remote (`origin` = team repo, push disabled; `personal` remote also not without Olha's explicit request).
+- No comments in code. Explanations go to `../ERKLAERUNG.md` (Russian), new section 11.
+- No `setStyle` for visual values; all sizes and colours in `src/main/resources/at/ac/hcw/app.css`.
+- All UI text in `src/main/resources/at/ac/hcw/i18n/messages_de.properties`, read via `Texts`. German only.
+- TDD for model logic; the 77 existing tests stay green (update assertions only where this plan changes a format on purpose).
+- Default window 1024×720, minimum 640×520; `:compact` (w < 760 or h < 600) and `:wide` keep working.
+- Out of scope (R2/R3): Vienna map on the cover, district in the overline, percentile line, 2–3-word chip, mini-map, compare button, duel button, English.
+- Mockup CSS values to copy: content column max 928 px with 48 px side padding; start cover 400 px high, h1 52 px Source Serif 700 (max 720 px wide), lead 18 px (max 600 px); step card title 20 px serif 600, text 14 px; tile padding 16, title 18 px serif 600, text 13 px; slider rail 6 px, thumb 20 px with 2 px white ring and 1 px muted outline; slider grid 170 px | 1fr | 60 px, value bold right-aligned; bar row 170 px | 1fr | 330 px, gap 14, track 28 px; why band background `paper1` (#F3F1EF), title 22 px serif; footer 12 px, two parts left/right.
+
+## Review Focus
+
+1. Very long stop names (e.g. „Wien Floridsdorf Bahnhof/Franz-Jonas-Platz“) in the 48/52 px cover at 1024 and at 640 px — must wrap, never cut.
+2. Compact window 640×520 — the bar row must not squeeze the value text into „…“; value moves under the bar.
+3. Own weighting (no template) — result overline must read „EIGENE GEWICHTUNG · …“, not „VORLAGE …“.
+4. Score 0 stop (Bohattaweg) — rating line has no bold word, the cover text stays white, no empty gold fragment.
+5. Reduced motion on — slider fill must follow the thumb instantly, also during template morph.
+
+---
+
+### Task 1: Footer in two parts, German date
+
+**Files:**
+- Modify: `src/main/java/at/ac/hcw/Controller.java`, `src/main/java/at/ac/hcw/ui/SourceFooter.java`, `messages_de.properties`, `app.css`
+- Test: `src/test/java/at/ac/hcw/ControllerTest.java`
+
+**Interfaces:**
+- Produces: `String Controller.footerSource()`, `String Controller.footerDisclaimer()`. `footer()` is removed (update every caller: `SourceFooter`, `ResultPage`).
+
+- [ ] **Step 1: Replace test `footerContainsSourceDateAndDisclaimer`**
+
+```java
+@Test
+void footerIsSplitIntoSourceAndDisclaimer() {
+    assertEquals("Datenquelle: Stadt Wien – data.wien.gv.at, Wiener Linien · CC BY 4.0 · Stand 07.12.2026",
+            controller.footerSource());
+    assertEquals("Kein offizielles Angebot der Stadt Wien", controller.footerDisclaimer());
+}
+```
+
+- [ ] **Step 2: Run** `.\gradlew.bat test --tests at.ac.hcw.ControllerTest` — Expected: FAIL (methods missing).
+- [ ] **Step 3: Implement.** Keys `footer.source=Datenquelle: Stadt Wien – data.wien.gv.at, Wiener Linien · CC BY 4.0 · Stand {0}` and `footer.disclaimer=Kein offizielles Angebot der Stadt Wien`; delete key `footer`. Format `model.dataVersion()` (ISO `2026-12-07`) as `dd.MM.yyyy` with `DateTimeFormatter`; if it does not parse, show it unchanged.
+- [ ] **Step 4: `SourceFooter`** becomes a VBox of: HBox(source caption, spacer, disclaimer caption) and below it the existing reduce-motion checkbox. Same class `footer`.
+- [ ] **Step 5: Run full suite** `.\gradlew.bat test` — Expected: all green (TextKeysTest catches leftover `footer` key use).
+- [ ] **Step 6: Commit** `git commit -m "Fußzeile zweiteilig, Datum deutsch"`
+
+### Task 2: Wider column and start page as in mockup screen 1
+
+**Files:**
+- Modify: `app.css`, `src/main/java/at/ac/hcw/ui/page/WelcomePage.java`, `src/main/java/at/ac/hcw/ui/StepCard.java` (only style classes if needed)
+
+**Interfaces:**
+- Consumes: Task 1 `SourceFooter`.
+
+- [ ] **Step 1: CSS.** `.column` max width 928 px (padding unchanged 0 48 / compact 0 24). `.cover-start`: pref/min height 400 px, content vertically centred; `.cover-start .type-cover` 52 px (compact stays 32 px) with label max width 720 px; `.cover-start .lead` max width 600 px. Step card title 20 px serif 600 (new class `step-title`), text 14 px.
+- [ ] **Step 2: `WelcomePage`.** Remove the `TopBar` (mockup screen 1 starts with the cover). CTA row = `Ui.row(16, start, Ui.spacer(), handbookLink)`; the handbook link toggles the manual card below the row as today. Step grid stays 3 equal columns, gap 24, now spanning the 928 px column.
+- [ ] **Step 3: Run** `.\gradlew.bat test` — Expected: all green.
+- [ ] **Step 4: Visual check.** Start with `.\gradlew.bat run -Dprism.order=sw` (screenshots need software rendering), compare with mockup screen 1 at 1024×720 and 640×520: cover height, h1 on two lines, cards fill the width, Handbuch at the right of the button row.
+- [ ] **Step 5: Commit** `git commit -m "Startseite wie Mockup 1"`
+
+### Task 3: Step indicator in the top bar
+
+**Files:**
+- Modify: `TopBar.java`, `WeightsPage.java`, `SearchPage.java`, `messages_de.properties`
+- Test: `src/test/java/at/ac/hcw/TextsTest.java`
+
+**Interfaces:**
+- Produces: `TopBar TopBar.withStep(String text)` — muted caption on the right (class `step-indicator`), before any actions.
+
+- [ ] **Step 1: Test** `stepIndicatorText`: `assertEquals("Schritt 1 von 3", texts.get("topbar.step", 1))`.
+- [ ] **Step 2: Run** `.\gradlew.bat test --tests at.ac.hcw.TextsTest` — Expected: FAIL (missing key).
+- [ ] **Step 3: Implement** key `topbar.step=Schritt {0} von 3`, `withStep`, weights page step 1, search page step 2. Result page has no top bar (Task 6).
+- [ ] **Step 4: Run full suite** — Expected: green.
+- [ ] **Step 5: Commit** `git commit -m "Schrittanzeige in der Kopfzeile"`
+
+### Task 4: Sliders with coloured fill
+
+**Files:**
+- Create: `src/main/java/at/ac/hcw/ui/FilledSlider.java`
+- Modify: `WeightPanel.java`, `app.css`
+- Test: `src/test/java/at/ac/hcw/ui/FilledSliderTest.java`
+
+**Interfaces:**
+- Produces: `final class FilledSlider extends StackPane` with `FilledSlider(Category category, double value)`, `Slider slider()`, package-private `double fillFraction()`. Children: rail `Region` (class `slider-rail`), fill `Region` (classes `slider-fill`, `cat-<name>`), the `Slider` on top with transparent track. Fill width = rail width × value / 100, recomputed in `layoutChildren`, so it follows the thumb also during the morph timeline.
+
+- [ ] **Step 1: Test**
+
+```java
+@Test
+void fillFollowsValue() {
+    FilledSlider s = FxTestSupport.onFx(() -> new FilledSlider(Category.GRUEN, 20));
+    assertEquals(0.20, s.fillFraction(), 1e-9);
+    FxTestSupport.onFx(() -> { s.slider().setValue(65); return null; });
+    assertEquals(0.65, s.fillFraction(), 1e-9);
+}
+```
+(Use the existing helper in `FxTestSupport`; add an `onFx` callable helper there if it has none.)
+
+- [ ] **Step 2: Run** `.\gradlew.bat test --tests at.ac.hcw.ui.FilledSliderTest` — Expected: FAIL (class missing).
+- [ ] **Step 3: Implement** `FilledSlider`; `WeightPanel` uses `filled.slider()` wherever it used the `Slider` (map type stays `Slider`), puts `FilledSlider` in the grid. Value column 60 px, label bold (`type-label` + new class `value-strong`), right-aligned.
+- [ ] **Step 4: CSS** rail 6 px high, radius 3, colour `track`; fill same height and radius in category colour; `.filled-slider .slider .track` transparent; thumb 20 px, category colour, effect/border as mockup (`2 px white ring, 1 px muted outline`). Row vgap so rows are ~38 px apart (mockup padding 9 px).
+- [ ] **Step 5: Run full suite** — Expected: green. Visual check of weights page vs mockup screen 2, including drag and template switch with „Animationen reduzieren“ on and off.
+- [ ] **Step 6: Commit** `git commit -m "Regler mit farbiger Füllung wie im Mockup"`
+
+### Task 5: Template tiles as in mockup
+
+**Files:**
+- Modify: `app.css` (only)
+
+- [ ] **Step 1:** `.tile` padding 16; `.tile .tile-title` 18 px serif 600; description 13 px, colour `sec`; gap between icons 4 px. Keep wrapping on (no ellipsis).
+- [ ] **Step 2: Visual check** at 1024×720 and 640×520: „Ruhesuchende:r“ and „Viel Grün, wenig Trubel“ fully visible; if the title would cut at compact width, set compact title to 16 px.
+- [ ] **Step 3: Run full suite**, commit `git commit -m "Vorlagen-Kacheln wie im Mockup"`
+
+### Task 6: Result cover — no top bar, rating word bold gold
+
+**Files:**
+- Modify: `ResultPresentation.java`, `ScoreHero.java`, `ResultPage.java`, `app.css`
+- Test: `src/test/java/at/ac/hcw/ResultPresentationTest.java`
+
+**Interfaces:**
+- Produces: `ResultPresentation` gets component `String ratingWord` (second, after `ratingText`); `ratingText` keeps the full sentence for accessibility. Empty result: `ratingWord = ""`. `ScoreHero(int total, String ratingWord, String ratingText, Texts texts)` and `update(int, String, String)`.
+
+- [ ] **Step 1: Tests**
+
+```java
+@Test
+void ratingWordIsSeparate() {
+    ResultPresentation p = ResultPresentation.of(karlsplatz(STUDENT_WEIGHTS), STUDENT_WEIGHTS, Template.STUDENT, DE);
+    assertEquals("Sehr gut", p.ratingWord());
+    assertEquals("Sehr gut für Student:innen", p.ratingText());
+}
+
+@Test
+void emptyResultHasNoRatingWord() {
+    ResultPresentation p = ResultPresentation.of(emptyResult(), Weights.balanced(), Template.AUSGEWOGEN, DE);
+    assertEquals("", p.ratingWord());
+    assertEquals("Keine Einrichtungen im Umkreis", p.ratingText());
+}
+```
+(Reuse the fixtures/helpers already in the test class; names above may need adapting to them.)
+
+- [ ] **Step 2: Run** `.\gradlew.bat test --tests at.ac.hcw.ResultPresentationTest` — Expected: FAIL (no `ratingWord`).
+- [ ] **Step 3: Implement.** `ScoreHero` shows a `TextFlow`: bold gold `Text(ratingWord)` + white `Text(rest)` where rest = `ratingText` minus the leading `ratingWord`; for an empty word only the white text. 18 px (`type-lead`).
+- [ ] **Step 4: `ResultPage`:** remove `TopBar`. Cover overline stays „HALTESTELLE“. Name 48 px (cover-result), zero cover name 40 px (`.score-zero .type-cover`).
+- [ ] **Step 5: Run full suite**, visual check Karlsplatz and Bohattaweg vs mockup screens 5 and 6.
+- [ ] **Step 6: Commit** `git commit -m "Score-Kopf wie im Mockup"`
+
+### Task 7: Centred heading block with „Vorlage …“ overline
+
+**Files:**
+- Modify: `Controller.java`, `ResultPage.java`, `messages_de.properties`, `app.css`
+- Test: `ControllerTest.java`
+
+**Interfaces:**
+- Produces: `String Controller.resultOverline()`. `weightsChip()` changes its number format to spaced slashes.
+
+- [ ] **Step 1: Tests** (update `chipShowsActiveTemplateAndWeights` / `chipForOwnWeighting` to the new format and add):
+
+```java
+@Test
+void resultOverlineNamesTemplate() {
+    controller.applyTemplate(Template.STUDENT);
+    assertEquals("Vorlage Student:in · 20 / 40 / 30 / 10", controller.resultOverline());
+}
+
+@Test
+void resultOverlineForOwnWeighting() {
+    controller.changeWeight(Category.GRUEN, 40);
+    assertTrue(controller.resultOverline().startsWith("Eigene Gewichtung · 40 / "));
+}
+```
+(Use the controller's actual method names for applying a template / changing a weight.)
+
+- [ ] **Step 2: Run** `ControllerTest` — Expected: FAIL.
+- [ ] **Step 3: Implement** key `result.overlineTemplate=Vorlage {0}`; numbers joined with `" / "`; adjusted template keeps „(angepasst)“.
+- [ ] **Step 4: `ResultPage`:** quadratl ornament, overline (upper-case) and `result.title` (h1 32 px) centred in the column; bars stay left-aligned.
+- [ ] **Step 5: Run full suite**, commit `git commit -m "Überschriftenblock zentriert mit Vorlage"`
+
+### Task 8: Bar rows in one line
+
+**Files:**
+- Modify: `CategoryBar.java`, `RankedBars.java`, `ResultPage.java`, `messages_de.properties`, `app.css`
+- Test: `src/test/java/at/ac/hcw/ui/RankedBarsTest.java` (or new `CategoryBarTest.java`)
+
+**Interfaces:**
+- Produces: `void CategoryBar.setCompact(boolean)`, `void RankedBars.setCompact(boolean)`. Wide: grid columns 170 | grow | 330, value in row 0 col 2. Compact: value in row 1 col 1 (today's layout).
+- Value is a `TextFlow`: bold `"{score} %"`, normal `" · {count} · Gewicht {weight} % → "`, bold `"{points} Pkt"`. New keys `bar.middle= · {0} · Gewicht {1} % → ` and `bar.points={0} Pkt`; `bar.label` stays for the accessible text and the not-counted case.
+
+- [ ] **Step 1: Test**
+
+```java
+@Test
+void valueMovesUnderBarWhenCompact() {
+    CategoryBar bar = FxTestSupport.onFx(() -> new CategoryBar(row(Category.GRUEN, 75, 6, 55, 41), DE_TEXTS));
+    assertEquals(2, GridPane.getColumnIndex(bar.valueNode()));
+    FxTestSupport.onFx(() -> { bar.setCompact(true); return null; });
+    assertEquals(1, GridPane.getColumnIndex(bar.valueNode()));
+    assertEquals(1, GridPane.getRowIndex(bar.valueNode()));
+}
+```
+(`valueNode()` package-private accessor.)
+
+- [ ] **Step 2: Run** — Expected: FAIL.
+- [ ] **Step 3: Implement**; `ResultPage` calls `bars.setCompact(...)` from the existing `Breakpoints` compact state and its listener.
+- [ ] **Step 4: Run full suite**; visual check at 1024 and 640 px.
+- [ ] **Step 5: Commit** `git commit -m "Balkenzeilen einzeilig wie im Mockup"`
+
+### Task 9: Open „Warum“ band, collapsed weight panel, actions row
+
+**Files:**
+- Modify: `WhySidecar.java`, `ZeroGroup.java` (callback only), `ResultPage.java`, `app.css`
+
+**Interfaces:**
+- Produces: `WhySidecar extends VBox` (no longer `TitledPane`): title (22 px serif, class `title`), sentences, radius caption. `setExpanded` is removed; the „Warum 0?“ links only scroll to the band.
+
+- [ ] **Step 1: Implement** `WhySidecar` as open block; band (`sidecar-box`) full width, background `paper1`, padding 24 48 (compact 16 24).
+- [ ] **Step 2: Weight panel** goes into a `TitledPane` „Gewichtung anpassen“ (class `slider-disclosure`), collapsed by default. Page order: bars + zero group → why band → disclosure → source block (double gold rule) → actions row.
+- [ ] **Step 3: Actions row**: `Zurücksetzen` text link left, spacer, primary „Andere Haltestelle wählen“ right. Zero result: only the primary button (mockup 6).
+- [ ] **Step 4: Run full suite**; keyboard path check: Tab reaches „Warum 0?“, the disclosure and both buttons; Enter on „Warum 0?“ scrolls.
+- [ ] **Step 5: Commit** `git commit -m "Warum-Block offen, Gewichtung einklappbar"`
+
+### Task 10 (optional, R2 preview — only if Olha says yes): „Am nächsten“ list
+
+**Files:**
+- Create: `src/main/java/at/ac/hcw/Nearby.java` — `record Nearby(Place place, int meters)`
+- Modify: `ScoreCalculator.java`, `Controller.java`, `WhySidecar.java` or new `NearestList.java`, `ResultPage.java`, `messages_de.properties`, `app.css`
+- Test: `ScoreCalculatorTest.java`
+
+**Interfaces:**
+- Produces: `List<Nearby> ScoreCalculator.nearest(Stop stop, int radiusMeters, int limit)` — places within the radius sorted by distance, ties by name; duplicates by equal name + category removed; `Controller.nearest()` uses the current stop, 500 m, limit 5.
+
+- [ ] **Step 1: Test** with the existing fixture places: nearest returns at most 5, sorted ascending, all ≤ 500 m, empty for a stop without places.
+- [ ] **Step 2: Run** — Expected: FAIL. **Step 3:** implement with `Geo.distanceMeters`. **Step 4:** band becomes two columns 2fr | 3fr (compact: stacked); right column overline „AM NÄCHSTEN“, rows glyph | name | „44 m“ (muted, tabular). **Step 5:** full suite, commit `git commit -m "Liste der nächsten Orte"`.
+
+### Task 11: Final visual pass and docs
+
+- [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found.
+- [ ] **Step 2:** Review Focus items 1–5 checked by hand; note results in the ledger.
+- [ ] **Step 3:** `../ERKLAERUNG.md` section 11 (Russian): what changed vs R1 and why (mockup fidelity), what stays R2.
+- [ ] **Step 4:** `.\gradlew.bat test` — Expected: all green; commit `git commit -m "R1.1 Mockup-Treue: Abschluss"`.
