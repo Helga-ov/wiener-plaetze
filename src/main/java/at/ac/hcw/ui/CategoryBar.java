@@ -24,7 +24,7 @@ public final class CategoryBar extends GridPane {
     private final Text valueMiddle = new Text();
     private final Text valuePoints = new Text();
     private final TextFlow value = new TextFlow(valueScore, valueMiddle, valuePoints);
-    private final ColumnConstraints valueColumn = new ColumnConstraints(330);
+    private final ColumnConstraints valueColumn = new ColumnConstraints(200, 330, 330);
     private final Texts texts;
     private double share;
 
