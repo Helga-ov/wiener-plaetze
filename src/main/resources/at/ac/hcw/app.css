@@ -599,6 +599,27 @@
     -fx-min-width: 16px;
 }
 
+.rating-line .rating-word {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-fill: gold-400;
+}
+
+.rating-line .rating-rest {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-size: 18px;
+    -fx-fill: white;
+}
+
+.score-zero .type-cover {
+    -fx-font-size: 40px;
+}
+
+.root:compact .score-zero .type-cover {
+    -fx-font-size: 32px;
+}
+
 .score-hero .lead {
     -fx-text-fill: rgba(255, 255, 255, 0.7);
 }

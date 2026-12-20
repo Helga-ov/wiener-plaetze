@@ -10,7 +10,6 @@ import at.ac.hcw.ui.Ornaments;
 import at.ac.hcw.ui.RankedBars;
 import at.ac.hcw.ui.ScoreHero;
 import at.ac.hcw.ui.SourceFooter;
-import at.ac.hcw.ui.TopBar;
 import at.ac.hcw.ui.Ui;
 import at.ac.hcw.ui.WeightPanel;
 import at.ac.hcw.ui.WhySidecar;
@@ -42,7 +41,7 @@ public final class ResultPage {
         ScoreResult result = controller.calculate();
         ResultPresentation presentation = controller.present(result);
 
-        ScoreHero hero = new ScoreHero(result.total(), presentation.ratingText(), texts);
+        ScoreHero hero = new ScoreHero(result.total(), presentation.ratingWord(), presentation.ratingText(), texts);
         Label stopName = Ui.text(Ui.breakable(result.stop().name()), "type-cover");
         CoverBand cover = new CoverBand(result.isEmpty() ? "score-zero" : "cover-result",
                 Ui.text(texts.get("result.overline").toUpperCase(texts.locale()), "type-overline"),
@@ -55,7 +54,7 @@ public final class ResultPage {
         WeightPanel panel = new WeightPanel(controller, () -> {
             ScoreResult now = controller.calculate();
             ResultPresentation shown = controller.present(now);
-            hero.update(now.total(), shown.ratingText());
+            hero.update(now.total(), shown.ratingWord(), shown.ratingText());
             bars.update(shown.rows());
             sidecar.update(shown.why());
             weighting.setText(controller.weightsChip().toUpperCase(texts.locale()));
@@ -75,7 +74,6 @@ public final class ResultPage {
         });
 
         scroll = Page.scroll(
-                new TopBar(texts.get("app.wordmark")),
                 cover,
                 Ornaments.moserBand(),
                 Page.section(Ornaments.quadratl(), Page.column(

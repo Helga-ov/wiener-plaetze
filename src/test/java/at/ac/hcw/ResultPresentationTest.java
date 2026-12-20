@@ -60,6 +60,23 @@ class ResultPresentationTest {
     }
 
     @Test
+    void ratingWordIsSeparate() {
+        Weights w = Template.STUDENT.weights();
+        ResultPresentation p = ResultPresentation.of(karlsplatz(w), w, Template.STUDENT, DE);
+        assertEquals("Sehr gut", p.ratingWord());
+        assertEquals("Sehr gut für Student:innen", p.ratingText());
+    }
+
+    @Test
+    void emptyResultHasNoRatingWord() {
+        Weights w = Template.FAMILIE.weights();
+        ScoreResult r = result(Map.of(GRUEN, 0, KULTUR, 0, OEFFI, 0, SPIELEN, 0), w);
+        ResultPresentation p = ResultPresentation.of(r, w, Template.FAMILIE, DE);
+        assertEquals("", p.ratingWord());
+        assertEquals("Keine Einrichtungen im Umkreis", p.ratingText());
+    }
+
+    @Test
     void emptyStopExplainsZero() {
         Weights w = Template.FAMILIE.weights();
         ScoreResult r = result(Map.of(GRUEN, 0, KULTUR, 0, OEFFI, 0, SPIELEN, 0), w);
