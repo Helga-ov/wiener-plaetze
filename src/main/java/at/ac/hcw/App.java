@@ -1,19 +1,38 @@
-// Wiener Plätze
-// -------------------------
-// Elisabeth, Olha, Aldaska, Elena, Lorenz
-// 11.12.2026
-// -------------------------
-
-// ============= PACKAGES AND IMPORTS =============
 package at.ac.hcw;
 
-// ============= MAINPROGRAMM =============
-public class App {
-    /** This class is used to start the MVC-Application. */
-    
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+
+import javafx.application.Application;
+import javafx.stage.Stage;
+
+public class App extends Application {
+
+    private static final Logger LOG = Logger.getLogger(App.class.getName());
+
     public static void main(String[] args) {
-        /** This method starts the Application. */
-        Controller controller = new Controller();
-        controller.start();
+        setUpLogFile();
+        launch(args);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        new Controller(new Model()).start(stage);
+    }
+
+    private static void setUpLogFile() {
+        try {
+            Files.createDirectories(Path.of("logs"));
+            FileHandler file = new FileHandler("logs/wiener-plaetze.log", true);
+            file.setFormatter(new SimpleFormatter());
+            Logger.getLogger("at.ac.hcw").addHandler(file);
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Logdatei konnte nicht angelegt werden, Ausgabe nur in der Konsole", e);
+        }
     }
 }
