@@ -16,6 +16,11 @@ class TextsTest {
     private final Texts de = Texts.of(Locale.GERMAN);
 
     @Test
+    void barMiddleKeepsLeadingSpace() {
+        assertEquals(" · 8 Parks · Gewicht 25 % → ", de.get("bar.middle", "8 Parks", 25));
+    }
+
+    @Test
     void stepIndicatorText() {
         assertEquals("Schritt 1 von 3", de.get("topbar.step", 1));
     }

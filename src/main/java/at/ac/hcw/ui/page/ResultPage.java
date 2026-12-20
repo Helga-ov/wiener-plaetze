@@ -49,6 +49,8 @@ public final class ResultPage {
                 stopName, hero);
 
         RankedBars bars = new RankedBars(presentation.rows(), texts);
+        bars.setCompact(navigator.compactProperty().get());
+        navigator.compactProperty().addListener((o, old, compact) -> bars.setCompact(compact));
         WhySidecar sidecar = new WhySidecar(presentation.why(), result.isEmpty(), texts);
         Label weighting = Ui.text(controller.resultOverline().toUpperCase(texts.locale()), "type-overline");
         Label title = Ui.text(texts.get("result.title"), "type-h1");

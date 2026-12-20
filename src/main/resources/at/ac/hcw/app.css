@@ -471,9 +471,20 @@
     -fx-opacity: 0.4;
 }
 
-.bar-value {
+.bar-value .bar-value-text {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
     -fx-font-size: 13px;
-    -fx-text-fill: stone-700;
+    -fx-fill: stone-700;
+}
+
+.bar-value .strong {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-weight: bold;
+    -fx-fill: ink-900;
+}
+
+.category-bar {
+    -fx-alignment: center-left;
 }
 
 .zero-group {
