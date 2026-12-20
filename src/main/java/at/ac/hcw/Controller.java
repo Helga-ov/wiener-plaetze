@@ -2,6 +2,9 @@ package at.ac.hcw;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -144,8 +147,20 @@ public class Controller {
         return ResultPresentation.of(result, weights, activeTemplate(), texts());
     }
 
-    public String footer() {
-        return texts().get("footer", model.dataVersion());
+    public String footerSource() {
+        return texts().get("footer.source", germanDate(model.dataVersion()));
+    }
+
+    public String footerDisclaimer() {
+        return texts().get("footer.disclaimer");
+    }
+
+    private static String germanDate(String iso) {
+        try {
+            return LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+        } catch (DateTimeParseException e) {
+            return iso;
+        }
     }
 
     public String sourceInfo() {

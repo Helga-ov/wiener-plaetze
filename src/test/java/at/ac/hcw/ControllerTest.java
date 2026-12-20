@@ -162,10 +162,9 @@ class ControllerTest {
     }
 
     @Test
-    void footerContainsSourceDateAndDisclaimer() {
-        String footer = controller.footer();
-        assertTrue(footer.contains("data.wien.gv.at"));
-        assertTrue(footer.contains("2026-12-07"));
-        assertTrue(footer.contains("Kein offizielles Angebot der Stadt Wien"));
+    void footerIsSplitIntoSourceAndDisclaimer() {
+        assertEquals("Datenquelle: Stadt Wien – data.wien.gv.at, Wiener Linien · CC BY 4.0 · Stand 07.12.2026",
+                controller.footerSource());
+        assertEquals("Kein offizielles Angebot der Stadt Wien", controller.footerDisclaimer());
     }
 }
