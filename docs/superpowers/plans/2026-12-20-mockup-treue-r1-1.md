@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Bring the R1 JavaFX app visually in line with `design/Stadtbericht-Mockup.html` (screens 1, 2, 5, 6) without adding R2 features.
+**Goal:** Bring the R1 JavaFX app visually in line with `design/Stadtbericht-Mockup.html` (screens 1, 2, 5, 6) without adding R2 features, plus two of Olha's changes: cover in Wagner-Grün (Task 10) and a clickable wordmark (Task 11).
 
 **Architecture:** Same MVC + `Navigator` + pages + `ui/` components as R1. Changes are mostly layout and CSS. Small model additions (footer parts, rating word, result overline) are TDD'd; layout changes are checked with FX unit tests where cheap and with screenshots against the mockup.
 
@@ -232,9 +232,54 @@ void valueMovesUnderBarWhenCompact() {
 - [ ] **Step 4: Run full suite**; keyboard path check: Tab reaches „Warum 0?“, the disclosure and both buttons; Enter on „Warum 0?“ scrolls.
 - [ ] **Step 5: Commit** `git commit -m "Warum-Block offen, Gewichtung einklappbar"`
 
-### Task 10: Final visual pass and docs
+### Task 10: Cover in Wagner-Grün (Olha's decision 2026-12-20)
 
-- [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found.
+Deliberate deviation from the mockup: the dark cover is Wagner-Grün `#1F4D3F` instead of Nacht `#14211C` (Olha found Nacht too close to black). Nacht stays as a token for the R3 Duell.
+
+**Files:**
+- Modify: `app.css`
+- Test: `src/test/java/at/ac/hcw/ui/ThemeTest.java` (or a new `CoverColourTest` if ThemeTest has no CSS helper)
+
+- [ ] **Step 1: Test.** Load a `Region` with style class `cover` into a scene with `app.css` applied (use `FxTestSupport`), call `applyCss()`, assert its background fill equals `Color.web("#1F4D3F")`.
+- [ ] **Step 2: Run** the test — Expected: FAIL (fill is `#14211C`).
+- [ ] **Step 3: Implement** new token `cover-bg: wagner-700;` in `.root`; `.cover` uses `cover-bg`. Do not change `night-950` itself.
+- [ ] **Step 4: Moser band.** The band under the cover alternates `wagner-700` / paper, so its green squares now touch a green cover and the top edge disappears. Fix: give `.moser-band` a 2 px `gold-500` top line (`-fx-border-color: gold-500 transparent transparent transparent; -fx-border-width: 2 0 0 0`). Visually check start page and result cover.
+- [ ] **Step 5: Contrast check** (write the numbers into the ledger): white text on `#1F4D3F` ≈ 9.6 : 1, gold-400 `#E6C828` overline on `#1F4D3F` ≈ 5.8 : 1 (gold-500 only as ornament, 4.0 : 1) — both pass WCAG AA. The primary button on the cover (if any) is `wagner-700` on `wagner-700`: give buttons placed inside `.cover` a 2 px white border so they stay visible.
+- [ ] **Step 6: Run full suite**, screenshots of start, result (Karlsplatz) and score 0 (Bohattaweg) at 1024×720; pixel at the cover centre must read `#1F4D3F`.
+- [ ] **Step 7: Commit** `git commit -m "Cover in Wagner-Grün"`
+
+### Task 11: Wordmark „ADRESS-SCORE WIEN“ in the top bar leads home
+
+**Files:**
+- Modify: `TopBar.java`, `WeightsPage.java`, `SearchPage.java`, `ErrorPage.java` (stays non-clickable), `messages_de.properties`, `app.css`
+- Test: `src/test/java/at/ac/hcw/ui/TopBarTest.java` (new)
+
+**Interfaces:**
+- Produces: `TopBar.withHome(Runnable onHome)` — turns the wordmark into a focusable link (`Hyperlink` or focusable Label with class `wordmark-link`); mouse click and Enter/Space call `onHome`. Accessible text from key `topbar.home=Zur Startseite`. Package-private `Node wordmarkNode()` for the test.
+- Without `withHome` (ErrorPage, loading) the wordmark stays plain text.
+
+- [ ] **Step 1: Test**
+
+```java
+@Test
+void wordmarkCallsHome() {
+    AtomicInteger calls = new AtomicInteger();
+    TopBar bar = FxTestSupport.onFx(() -> new TopBar("ADRESS-SCORE WIEN").withHome(calls::incrementAndGet));
+    FxTestSupport.onFx(() -> { ((javafx.scene.control.ButtonBase) bar.wordmarkNode()).fire(); return null; });
+    assertEquals(1, calls.get());
+    assertTrue(bar.wordmarkNode().isFocusTraversable());
+}
+```
+(If a Label is used instead of a `ButtonBase`, fire a `MouseEvent.MOUSE_CLICKED` instead and adapt the cast.)
+
+- [ ] **Step 2: Run** `.\gradlew.bat test --tests at.ac.hcw.ui.TopBarTest` — Expected: FAIL.
+- [ ] **Step 3: Implement.** `WeightsPage` and `SearchPage` call `.withHome(navigator::showWelcome)`. Going home keeps the current weights and selected stop in the controller (no reset). Same look as today (`wordmark` font, colour `ink-900`), hand cursor, underline on hover and focus ring on keyboard focus; no blue default `Hyperlink` colour, no visited state.
+- [ ] **Step 4: Run full suite**; manual check: click on the wordmark on weights and search page opens the start page; Tab reaches it first, Enter works.
+- [ ] **Step 5: Commit** `git commit -m "Wortmarke führt zur Startseite"`
+
+### Task 12: Final visual pass and docs
+
+- [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found (the green cover from Task 10 is intended, not a deviation).
 - [ ] **Step 2:** Review Focus items 1–5 checked by hand; note results in the ledger.
 - [ ] **Step 3:** `../ERKLAERUNG.md` section 11 (Russian): what changed vs R1 and why (mockup fidelity), what stays R2.
 - [ ] **Step 4:** `.\gradlew.bat test` — Expected: all green; commit `git commit -m "R1.1 Mockup-Treue: Abschluss"`.
