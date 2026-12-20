@@ -33,25 +33,26 @@ public final class WeightPanel extends GridPane {
         this.afterChange = afterChange;
         getStyleClass().add("weight-panel");
         setHgap(16);
-        setVgap(10);
+        setVgap(14);
         ColumnConstraints label = new ColumnConstraints(170);
         ColumnConstraints slider = new ColumnConstraints();
         slider.setHgrow(Priority.ALWAYS);
-        ColumnConstraints value = new ColumnConstraints(56);
+        ColumnConstraints value = new ColumnConstraints(60);
+        value.setHalignment(javafx.geometry.HPos.RIGHT);
         getColumnConstraints().addAll(label, slider, value);
         int row = 0;
         for (Category c : Category.values()) {
-            Slider s = new Slider(0, 100, controller.weights().get(c));
-            s.getStyleClass().add("slider-" + Glyphs.cssName(c));
+            FilledSlider filled = new FilledSlider(c, controller.weights().get(c));
+            Slider s = filled.slider();
             s.setAccessibleText(controller.texts().category(c));
             Label name = Ui.text(controller.texts().category(c), "type-label");
             name.setGraphic(Glyphs.of(c));
             name.setGraphicTextGap(8);
-            Label v = Ui.text("", "type-label");
+            Label v = Ui.text("", "type-label", "value-strong");
             sliders.put(c, s);
             values.put(c, v);
             s.valueProperty().addListener((o, old, now) -> onSlider(c, now.doubleValue()));
-            addRow(row++, name, s, v);
+            addRow(row++, name, filled, v);
         }
         showValues(controller.weights());
     }

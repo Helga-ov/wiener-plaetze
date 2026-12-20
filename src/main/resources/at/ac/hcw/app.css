@@ -359,6 +359,36 @@
     -fx-background-color: paper-200;
 }
 
+.slider-rail {
+    -fx-background-color: paper-200;
+    -fx-background-radius: 3px;
+    -fx-pref-height: 6px;
+}
+
+.slider-fill {
+    -fx-background-radius: 3px;
+}
+
+.slider-fill.cat-gruen { -fx-background-color: cat-gruen; }
+.slider-fill.cat-kultur { -fx-background-color: cat-kultur; }
+.slider-fill.cat-oeffi { -fx-background-color: cat-oeffi; }
+.slider-fill.cat-spielen { -fx-background-color: cat-spielen; }
+
+.filled-slider .slider .track {
+    -fx-background-color: transparent;
+}
+
+.filled-slider .slider .thumb {
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-padding: 10px;
+}
+
+.value-strong {
+    -fx-font-weight: bold;
+    -fx-alignment: center-right;
+}
+
 .slider-gruen { slider-color: cat-gruen; }
 .slider-kultur { slider-color: cat-kultur; }
 .slider-oeffi { slider-color: cat-oeffi; }
