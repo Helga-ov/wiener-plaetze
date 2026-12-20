@@ -2,14 +2,14 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Bring the R1 JavaFX app visually in line with `design/Stadtbericht-Mockup.html` (screens 1, 2, 5, 6) without adding R2 features, plus Olha's changes: cover in Wagner-Grün (Task 10), clickable wordmark (Task 11), no yellow focus frame (Task 12) and the Vienna map on the start cover pulled forward from R2 (Task 13).
+**Goal:** Bring the R1 JavaFX app visually in line with `design/Stadtbericht-Mockup.html` (screens 1, 2, 5, 6) without adding R2 features, plus Olha's changes: cover in Wagner-Grün (Task 10), clickable wordmark (Task 11) and no yellow focus frame (Task 12).
 
 ## Stages (whole roadmap; this file is stage A)
 
 | Stage | What | How |
 |---|---|---|
-| A — R1.1 „Mockup-Treue“ | Tasks 1–14 below, in order: footer → start page → step indicator → sliders → tiles → result cover → heading block → bars → why band → green cover → wordmark link → focus frames → cover map → final pass | this plan, `superpowers:executing-plans`, branch `mockup-treue`, merged into local `main` at the end |
-| B — R2 | per-stop district, percentile, mini-map with 500 m circle, Plakat, 2–3-word descriptor, compare screen | separate brainstorming → plan after stage A; reuses `LatLon`, `MapProjection` and `CoverMap` from Task 13 |
+| A — R1.1 „Mockup-Treue“ | Tasks 1–13 below, in order: footer → start page → step indicator → sliders → tiles → result cover → heading block → bars → why band → green cover → wordmark link → focus frames → final pass | this plan, `superpowers:executing-plans`, branch `mockup-treue`, merged into local `main` at the end |
+| B — R2 | Vienna map on the start cover (mockup screen 1: 23 district outlines + stop dots), per-stop district, percentile, mini-map with 500 m circle, Plakat, 2–3-word descriptor, compare screen | separate brainstorming → plan after stage A |
 | C — R3 | Score-Duell, Sammlung | separate plan after stage B |
 
 **Architecture:** Same MVC + `Navigator` + pages + `ui/` components as R1. Changes are mostly layout and CSS. Small model additions (footer parts, rating word, result overline) are TDD'd; layout changes are checked with FX unit tests where cheap and with screenshots against the mockup.
@@ -26,7 +26,7 @@
 - All UI text in `src/main/resources/at/ac/hcw/i18n/messages_de.properties`, read via `Texts`. German only.
 - TDD for model logic; the 77 existing tests stay green (update assertions only where this plan changes a format on purpose).
 - Default window 1024×720, minimum 640×520; `:compact` (w < 760 or h < 600) and `:wide` keep working.
-- Out of scope (R2/R3): „Am nächsten“ list of nearest places, district in the overline, percentile line, 2–3-word chip, mini-map, compare button, duel button, English.
+- Out of scope (R2/R3): „Am nächsten“ list of nearest places, Vienna map on the cover, district in the overline, percentile line, 2–3-word chip, mini-map, compare button, duel button, English.
 - Mockup CSS values to copy: content column max 928 px with 48 px side padding; start cover 400 px high, h1 52 px Source Serif 700 (max 720 px wide), lead 18 px (max 600 px); step card title 20 px serif 600, text 14 px; tile padding 16, title 18 px serif 600, text 13 px; slider rail 6 px, thumb 20 px with 2 px white ring and 1 px muted outline; slider grid 170 px | 1fr | 60 px, value bold right-aligned; bar row 170 px | 1fr | 330 px, gap 14, track 28 px; why band background `paper1` (#F3F1EF), title 22 px serif; footer 12 px, two parts left/right.
 
 ## Review Focus
@@ -301,36 +301,9 @@ Cause: `ScoreHero` is focus-traversable, gets the initial focus when the result 
 - [ ] **Step 5: Run full suite**; manual check: open Karlsplatz by mouse → no frame anywhere on the cover or first bar; press Tab → ring appears on the first focusable control.
 - [ ] **Step 6: Commit** `git commit -m "Kein Fokusrahmen um den Score"`
 
-### Task 13: Vienna map on the start cover (from mockup screen 1, pulled forward from R2)
+### Task 13: Final visual pass and docs
 
-Mockup screen 1 has a background map in the cover: the 23 district outlines and one dot per stop, the whole city fitted to 88 % of the cover height and centred at 72 % of its width. It was cut from R1 as "R2". This task builds only that picture; per-stop districts, mini-map and Plakat stay in stage B and will reuse the pieces below.
-
-**Files:**
-- Create: `src/main/java/at/ac/hcw/LatLon.java`, `src/main/java/at/ac/hcw/MapProjection.java`, `src/main/java/at/ac/hcw/ui/CoverMap.java`
-- Modify: `DataLoader.java`, `Model.java`, `Controller.java`, `ui/CoverBand.java`, `ui/page/WelcomePage.java`, `app.css`
-- Test: `src/test/java/at/ac/hcw/MapProjectionTest.java` (new), `DataLoaderTest.java`, `RealDataTest.java`
-
-**Interfaces:**
-- Produces: `record LatLon(double lat, double lon)`.
-- `List<List<LatLon>> DataLoader.loadOutlines(Path geoJson)` — outer ring of every `Polygon` (and of every part of a `MultiPolygon`); GeoJSON order is `[lon, lat]`.
-- `Model`: file suffix `_BEZIRKSGRENZEOGD.json`, loaded in `load`; `List<List<LatLon>> districtOutlines()`. File missing → empty list and one WARNING; the app still starts.
-- `Controller.districtOutlines()` and `List<Stop> Controller.stops()` (delegate to `Model`).
-- `final class MapProjection` (no JavaFX): `static MapProjection fit(List<List<LatLon>> outlines, double width, double height)`; `double x(LatLon p)`, `double y(LatLon p)`. Rule copied from the mockup generator: `k = cos(48.2°)`; `scale = min(0.5·width / (lonSpan·k), 0.88·height / latSpan)`; `x = 0.72·width + (lon − lonCentre)·k·scale`; `y = height/2 − (lat − latCentre)·scale`.
-- `final class CoverMap extends Pane`: `CoverMap(List<List<LatLon>> outlines, List<Stop> stops)`; on every size change it rebuilds its children: one `SVGPath` per district (class `map-district`, points closer than 1 px to the previous kept point are dropped) and one `Circle` r 1.3 per stop (class `map-stop`). Style class `cover-map`, `setMouseTransparent(true)`, not focus-traversable, no accessible text. Empty outlines → draws nothing.
-- `CoverBand withBackground(Node background)`: adds `background` as an unmanaged first child, sized to the band's full bounds in `layoutChildren`, band clipped to its bounds.
-
-- [ ] **Step 1: Tests** in `MapProjectionTest`, with a square outline `(48.1,16.2)…(48.3,16.5)`: the centre of the bounds maps to `(0.72·1024, 200)` for `fit(…, 1024, 400)`; a point with higher lat has a smaller y (north up); every corner lies inside `0…1024 × 0…400`.
-- [ ] **Step 2: Test** in `DataLoaderTest` with a two-feature GeoJSON string (one `Polygon`, one `MultiPolygon` with two parts) → 3 outlines, first point of the first outline equals `new LatLon(lat, lon)` with lat/lon swapped from the JSON. In `RealDataTest`: the real file gives 23 outlines, each with ≥ 3 points.
-- [ ] **Step 3: Run** these tests — Expected: FAIL (classes/methods missing).
-- [ ] **Step 4: Implement** `LatLon`, `MapProjection`, `DataLoader.loadOutlines`, `Model`/`Controller` accessors.
-- [ ] **Step 5: Run** — Expected: PASS, full suite green.
-- [ ] **Step 6: Implement** `CoverMap`, `CoverBand.withBackground`, and in `WelcomePage` `new CoverBand(...).withBackground(new CoverMap(controller.districtOutlines(), controller.stops()))`. CSS (on the green cover from Task 10): `.map-district { -fx-fill: rgba(20,33,28,0.30); -fx-stroke: rgba(201,162,39,0.55); -fx-stroke-width: 1; }` (night-950 at 30 %, gold-500 at 55 %), `.map-stop { -fx-fill: rgba(230,200,40,0.55); }` (gold-400 at 55 %). `.root:compact .cover-map { visibility: hidden; }` so text never sits on the map in a narrow window.
-- [ ] **Step 7: Visual check** at 1024×720 against mockup screen 1: city on the right, text on the left stays readable, no lag when resizing the window; at 640×520 no map. Window resize 20× quickly: no exception in the log.
-- [ ] **Step 8: Commit** `git commit -m "Wien-Karte im Titelband der Startseite"`
-
-### Task 14: Final visual pass and docs
-
-- [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found (the green cover from Task 10 and the missing duel button are intended, not deviations).
+- [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found (the green cover from Task 10 and the missing duel button and Vienna map (R2) are intended, not deviations).
 - [ ] **Step 2:** Review Focus items 1–5 checked by hand; note results in the ledger.
 - [ ] **Step 3:** `../ERKLAERUNG.md` section 11 (Russian): what changed vs R1 and why (mockup fidelity), what stays R2.
 - [ ] **Step 4:** `.\gradlew.bat test` — Expected: all green; commit `git commit -m "R1.1 Mockup-Treue: Abschluss"`.
