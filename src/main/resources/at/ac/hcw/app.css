@@ -6,6 +6,7 @@
     stone-700: #4D4842;
     ink-900: #1C1B19;
     night-950: #14211C;
+    cover-bg: wagner-700;
     wagner-50: #E9F0EC;
     wagner-700: #1F4D3F;
     wagner-800: #173B30;
@@ -112,7 +113,7 @@
 }
 
 .cover {
-    -fx-background-color: night-950;
+    -fx-background-color: cover-bg;
     -fx-padding: 32px 48px;
 }
 
@@ -131,6 +132,18 @@
 
 .cover .lead {
     -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
+.moser-rule {
+    -fx-background-color: gold-500;
+    -fx-min-height: 2px;
+    -fx-pref-height: 2px;
+    -fx-max-height: 2px;
+}
+
+.cover .button {
+    -fx-border-color: white;
+    -fx-border-width: 2px;
 }
 
 .moser-a {
