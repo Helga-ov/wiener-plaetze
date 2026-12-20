@@ -4,7 +4,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 
@@ -34,9 +33,7 @@ public final class Ornaments {
                 band.getChildren().add(cell);
             }
         });
-        Region rule = new Region();
-        rule.getStyleClass().add("moser-rule");
-        return new VBox(rule, band);
+        return band;
     }
 
     public static Node quadratl() {
