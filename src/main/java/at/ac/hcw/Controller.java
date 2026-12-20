@@ -2,7 +2,10 @@ package at.ac.hcw;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -20,6 +23,7 @@ public class Controller {
     private Template template;
     private boolean templateAdjusted;
     private Stop selected;
+    private final Locale locale = Locale.GERMAN;
 
     public Controller(Model model) {
         this.model = model;
@@ -104,6 +108,31 @@ public class Controller {
             throw new IllegalStateException("Keine Haltestelle gewählt");
         }
         return model.calculator().calculate(selected, weights);
+    }
+
+    public Texts texts() {
+        return Texts.of(locale);
+    }
+
+    public String weightsChip() {
+        Texts t = texts();
+        Template active = activeTemplate();
+        String name;
+        if (active != null) {
+            name = t.template(active);
+        } else if (template != null) {
+            name = t.get("weights.adjusted", t.template(template));
+        } else {
+            name = t.get("weights.own");
+        }
+        String values = Arrays.stream(Category.values())
+                .map(c -> String.valueOf(weights.get(c)))
+                .collect(Collectors.joining("/"));
+        return t.get("weights.chip", name, values);
+    }
+
+    public String footer() {
+        return texts().get("footer", model.dataVersion());
     }
 
     public String sourceInfo() {

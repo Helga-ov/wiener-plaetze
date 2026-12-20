@@ -145,4 +145,27 @@ class ControllerTest {
         controller.changeWeight(Category.GRUEN, 50);
         assertNull(controller.activeTemplate());
     }
+
+    @Test
+    void chipShowsActiveTemplateAndWeights() {
+        assertEquals("Ausgewogen · 25/25/25/25", controller.weightsChip());
+        controller.chooseTemplate(Template.STUDENT);
+        assertEquals("Student:in · 20/40/30/10", controller.weightsChip());
+        controller.changeWeight(Category.GRUEN, 50);
+        assertTrue(controller.weightsChip().startsWith("Student:in (angepasst) · "));
+    }
+
+    @Test
+    void chipForOwnWeighting() {
+        controller.changeWeight(Category.GRUEN, 40);
+        assertTrue(controller.weightsChip().startsWith("Eigene Gewichtung · 40/"));
+    }
+
+    @Test
+    void footerContainsSourceDateAndDisclaimer() {
+        String footer = controller.footer();
+        assertTrue(footer.contains("data.wien.gv.at"));
+        assertTrue(footer.contains("2026-12-07"));
+        assertTrue(footer.contains("Kein offizielles Angebot der Stadt Wien"));
+    }
 }
