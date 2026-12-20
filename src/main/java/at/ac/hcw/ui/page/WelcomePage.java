@@ -6,7 +6,6 @@ import at.ac.hcw.ui.Navigator;
 import at.ac.hcw.ui.Ornaments;
 import at.ac.hcw.ui.SourceFooter;
 import at.ac.hcw.ui.StepCard;
-import at.ac.hcw.ui.TopBar;
 import at.ac.hcw.ui.Ui;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -40,14 +39,14 @@ public final class WelcomePage {
         Button start = Ui.primary(texts.get("welcome.start"), navigator::showWeights);
         start.setDefaultButton(true);
 
+        Button handbook = Ui.link(texts.get("welcome.handbook"), () -> manual.setVisible(!manual.isVisible()));
+
         return Page.withFooter(new SourceFooter(navigator.controller()),
-                new TopBar(texts.get("app.wordmark"))
-                        .withAction(Ui.link(texts.get("welcome.handbook"), () -> manual.setVisible(!manual.isVisible()))),
                 new CoverBand("cover-start",
                         Ui.text(texts.get("app.wordmark"), "type-overline"),
                         Ui.text(texts.get("welcome.title"), "type-cover"),
                         Ui.text(texts.get("welcome.lead"), "type-lead", "lead")),
                 Ornaments.moserBand(),
-                Page.section(Page.column(steps, Ui.row(16, start), manual)));
+                Page.section(Page.column(steps, Ui.row(16, start, Ui.spacer(), handbook), manual)));
     }
 }

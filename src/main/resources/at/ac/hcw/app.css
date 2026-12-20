@@ -42,7 +42,7 @@
 }
 
 .column {
-    -fx-max-width: 720px;
+    -fx-max-width: 1024px;
     -fx-padding: 0 48px;
 }
 
@@ -478,11 +478,35 @@
 
 .cover-start {
     -fx-min-height: 400px;
+    -fx-pref-height: 400px;
     -fx-alignment: center-left;
+}
+
+.cover-start .type-cover {
+    -fx-font-size: 52px;
+    -fx-max-width: 720px;
+}
+
+.root:compact .cover-start .type-cover {
+    -fx-font-size: 32px;
+}
+
+.cover-start .lead {
+    -fx-max-width: 600px;
+}
+
+.step-title {
+    -fx-font-family: "Source Serif 4 Semibold", "Source Serif 4", Georgia, serif;
+    -fx-font-size: 20px;
+}
+
+.step-text {
+    -fx-font-size: 14px;
 }
 
 .root:compact .cover-start {
     -fx-min-height: 280px;
+    -fx-pref-height: 280px;
 }
 
 .cover-result,
