@@ -14,6 +14,7 @@ import at.ac.hcw.ui.Ui;
 import at.ac.hcw.ui.WeightPanel;
 import at.ac.hcw.ui.WhySidecar;
 import at.ac.hcw.ui.ZeroGroup;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -49,7 +50,13 @@ public final class ResultPage {
 
         RankedBars bars = new RankedBars(presentation.rows(), texts);
         WhySidecar sidecar = new WhySidecar(presentation.why(), result.isEmpty(), texts);
-        Label weighting = Ui.text(controller.weightsChip().toUpperCase(texts.locale()), "type-overline");
+        Label weighting = Ui.text(controller.resultOverline().toUpperCase(texts.locale()), "type-overline");
+        Label title = Ui.text(texts.get("result.title"), "type-h1");
+        weighting.setMaxWidth(Double.MAX_VALUE);
+        title.setMaxWidth(Double.MAX_VALUE);
+        VBox heading = new VBox(8, Ornaments.quadratl(), weighting, title);
+        heading.getStyleClass().add("result-heading");
+        heading.setAlignment(Pos.TOP_CENTER);
 
         WeightPanel panel = new WeightPanel(controller, () -> {
             ScoreResult now = controller.calculate();
@@ -57,7 +64,7 @@ public final class ResultPage {
             hero.update(now.total(), shown.ratingWord(), shown.ratingText());
             bars.update(shown.rows());
             sidecar.update(shown.why());
-            weighting.setText(controller.weightsChip().toUpperCase(texts.locale()));
+            weighting.setText(controller.resultOverline().toUpperCase(texts.locale()));
         });
 
         Button reset = Ui.link(texts.get("result.reset"), () -> {
@@ -76,9 +83,8 @@ public final class ResultPage {
         scroll = Page.scroll(
                 cover,
                 Ornaments.moserBand(),
-                Page.section(Ornaments.quadratl(), Page.column(
-                        weighting,
-                        Ui.text(texts.get("result.title"), "type-h1"),
+                Page.section(Page.column(
+                        heading,
                         bars,
                         zeros)),
                 sidecarBox,

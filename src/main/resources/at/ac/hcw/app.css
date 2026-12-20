@@ -554,6 +554,11 @@
     -fx-alignment: center-left;
 }
 
+.result-heading .label {
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
 .match {
     -fx-font-weight: bold;
 }

@@ -127,20 +127,33 @@ public class Controller {
     }
 
     public String weightsChip() {
+        return texts().get("weights.chip", weightingName(), weightValues());
+    }
+
+    public String resultOverline() {
+        Texts t = texts();
+        String name = activeTemplate() != null || template != null
+                ? t.get("result.overlineTemplate", weightingName())
+                : weightingName();
+        return t.get("weights.chip", name, weightValues());
+    }
+
+    private String weightingName() {
         Texts t = texts();
         Template active = activeTemplate();
-        String name;
         if (active != null) {
-            name = t.template(active);
-        } else if (template != null) {
-            name = t.get("weights.adjusted", t.template(template));
-        } else {
-            name = t.get("weights.own");
+            return t.template(active);
         }
-        String values = Arrays.stream(Category.values())
+        if (template != null) {
+            return t.get("weights.adjusted", t.template(template));
+        }
+        return t.get("weights.own");
+    }
+
+    private String weightValues() {
+        return Arrays.stream(Category.values())
                 .map(c -> String.valueOf(weights.get(c)))
-                .collect(Collectors.joining("/"));
-        return t.get("weights.chip", name, values);
+                .collect(Collectors.joining(" / "));
     }
 
     public ResultPresentation present(ScoreResult result) {
