@@ -18,7 +18,7 @@ class CoverColourTest {
     }
 
     @Test
-    void coverIsWagnerGreen() throws InterruptedException {
+    void coverIsDarkWagnerGreen() throws InterruptedException {
         Object fill = FxTestSupport.onFx(() -> {
             Region cover = new Region();
             cover.getStyleClass().add("cover");
@@ -27,6 +27,6 @@ class CoverColourTest {
             cover.applyCss();
             return cover.getBackground().getFills().get(0).getFill();
         });
-        assertEquals(Color.web("#1F4D3F"), fill);
+        assertEquals(Color.web("#173B30"), fill);
     }
 }
