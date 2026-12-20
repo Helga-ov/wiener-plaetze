@@ -19,14 +19,21 @@ final class Page {
         VBox content = new VBox(sections);
         content.getStyleClass().add("page");
         content.setAlignment(Pos.TOP_CENTER);
-        Region push = new Region();
-        VBox.setVgrow(push, Priority.ALWAYS);
-        content.getChildren().add(content.getChildren().size() - 1, push);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.viewportBoundsProperty().addListener((o, old, bounds) -> content.setMinHeight(bounds.getHeight()));
         return scroll;
+    }
+
+    static ScrollPane withFooter(Node footer, Node... sections) {
+        Region push = new Region();
+        VBox.setVgrow(push, Priority.ALWAYS);
+        Node[] all = new Node[sections.length + 2];
+        System.arraycopy(sections, 0, all, 0, sections.length);
+        all[sections.length] = push;
+        all[sections.length + 1] = footer;
+        return scroll(all);
     }
 
     static VBox column(Node... children) {

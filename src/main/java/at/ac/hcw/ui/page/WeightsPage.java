@@ -70,7 +70,7 @@ public final class WeightsPage {
         });
 
         afterChange();
-        return Page.scroll(
+        return Page.withFooter(new SourceFooter(controller),
                 new TopBar(texts.get("app.wordmark")),
                 Page.section(Page.column(
                         Ui.text(texts.get("weights.overline").toUpperCase(texts.locale()), "type-overline"),
@@ -78,8 +78,7 @@ public final class WeightsPage {
                         Ui.text(texts.get("weights.hint"), "type-body", "muted"),
                         tilePane,
                         holder,
-                        Ui.row(16, reset, Ui.spacer(), next))),
-                new SourceFooter(controller));
+                        Ui.row(16, reset, Ui.spacer(), next))));
     }
 
     private void place(StackPane holder, VBox sliders, boolean wide) {

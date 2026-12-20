@@ -40,7 +40,7 @@ public final class WelcomePage {
         Button start = Ui.primary(texts.get("welcome.start"), navigator::showWeights);
         start.setDefaultButton(true);
 
-        return Page.scroll(
+        return Page.withFooter(new SourceFooter(navigator.controller()),
                 new TopBar(texts.get("app.wordmark"))
                         .withAction(Ui.link(texts.get("welcome.handbook"), () -> manual.setVisible(!manual.isVisible()))),
                 new CoverBand("cover-start",
@@ -48,7 +48,6 @@ public final class WelcomePage {
                         Ui.text(texts.get("welcome.title"), "type-cover"),
                         Ui.text(texts.get("welcome.lead"), "type-lead", "lead")),
                 Ornaments.moserBand(),
-                Page.section(Page.column(steps, Ui.row(16, start), manual)),
-                new SourceFooter(navigator.controller()));
+                Page.section(Page.column(steps, Ui.row(16, start), manual)));
     }
 }

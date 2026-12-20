@@ -87,15 +87,14 @@ public final class SearchPage {
 
         Label chip = Ui.text(controller.weightsChip(), "chip");
         javafx.application.Platform.runLater(input::requestFocus);
-        return Page.scroll(
+        return Page.withFooter(new SourceFooter(controller),
                 new TopBar(texts.get("app.wordmark")),
                 Page.section(Page.column(
                         Ui.text(texts.get("search.overline").toUpperCase(texts.locale()), "type-overline"),
                         Ui.text(texts.get("search.title"), "type-h1"),
                         Ui.row(8, chip, Ui.link(texts.get("search.change"), navigator::showWeights)),
                         field, hits, notFound,
-                        Ui.row(12, calculate, helper))),
-                new SourceFooter(controller));
+                        Ui.row(12, calculate, helper))));
     }
 
     private void search(String text) {
