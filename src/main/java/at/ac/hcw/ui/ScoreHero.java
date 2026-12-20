@@ -2,6 +2,7 @@ package at.ac.hcw.ui;
 
 import at.ac.hcw.Texts;
 import javafx.geometry.Pos;
+import javafx.scene.AccessibleRole;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -27,7 +28,7 @@ public final class ScoreHero extends VBox {
         this.ratingWord.getStyleClass().addAll("rating-word");
         ratingRest.getStyleClass().addAll("rating-rest");
         getChildren().addAll(line, rating);
-        setFocusTraversable(true);
+        setAccessibleRole(AccessibleRole.TEXT);
         Anim.countUp(score, 0, total, 400, 100);
         set(total, ratingWord, ratingText);
     }

@@ -194,7 +194,7 @@
     -fx-underline: true;
 }
 
-.wordmark-link:focused {
+.wordmark-link:focus-visible {
     -fx-border-color: transparent transparent wagner-700 transparent;
 }
 
@@ -337,7 +337,7 @@
     -fx-border-color: wagner-700;
 }
 
-.tile:focused {
+.tile:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 2px;
 }
@@ -515,6 +515,9 @@
 
 .category-bar {
     -fx-alignment: center-left;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
 }
 
 .zero-group {
@@ -673,28 +676,21 @@
     -fx-padding: 6px 12px;
 }
 
-.category-bar:focused,
-.score-hero:focused {
+.category-bar:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
 }
 
-.cover .score-hero:focused {
-    -fx-border-color: gold-400;
-    -fx-border-width: 3px;
-    -fx-border-insets: -2px;
-}
-
-.btn-primary:focused,
-.btn-secondary:focused {
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
     -fx-border-color: ink-900;
     -fx-border-width: 2px;
     -fx-border-insets: -4px;
     -fx-border-radius: 999px;
 }
 
-.btn-text:focused {
+.btn-text:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 0 0 2px 0;
 }
