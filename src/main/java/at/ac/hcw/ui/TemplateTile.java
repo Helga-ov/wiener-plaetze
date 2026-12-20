@@ -58,6 +58,27 @@ public final class TemplateTile extends VBox {
         });
     }
 
+    public static int neighbour(int index, int size, KeyCode key) {
+        return switch (key) {
+            case RIGHT, DOWN -> (index + 1) % size;
+            case LEFT, UP -> (index - 1 + size) % size;
+            default -> -1;
+        };
+    }
+
+    public static void linkArrowKeys(List<TemplateTile> tiles) {
+        for (int i = 0; i < tiles.size(); i++) {
+            int index = i;
+            tiles.get(i).addEventHandler(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+                int next = neighbour(index, tiles.size(), e.getCode());
+                if (next >= 0) {
+                    tiles.get(next).requestFocus();
+                    e.consume();
+                }
+            });
+        }
+    }
+
     public Template template() {
         return template;
     }

@@ -49,8 +49,9 @@ public final class WeightsPage {
         for (Template template : Template.values()) {
             tiles.put(template, new TemplateTile(template, texts, () -> choose(template)));
         }
+        TemplateTile.linkArrowKeys(List.copyOf(tiles.values()));
         ResponsiveGrid tilePane = new ResponsiveGrid(List.copyOf(tiles.values()), 4, 2,
-                navigator.wideProperty(), 16);
+                navigator.wideProperty(), 12);
 
         Label sum = Ui.text(texts.get("weights.sum"), "chip", "chip-ok");
         sum.setGraphic(Glyphs.check());
