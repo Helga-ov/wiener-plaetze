@@ -131,6 +131,10 @@ public class Controller {
         return t.get("weights.chip", name, values);
     }
 
+    public ResultPresentation present(ScoreResult result) {
+        return ResultPresentation.of(result, weights, activeTemplate(), texts());
+    }
+
     public String footer() {
         return texts().get("footer", model.dataVersion());
     }
