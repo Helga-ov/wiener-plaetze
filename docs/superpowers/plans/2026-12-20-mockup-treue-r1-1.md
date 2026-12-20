@@ -18,7 +18,7 @@
 - All UI text in `src/main/resources/at/ac/hcw/i18n/messages_de.properties`, read via `Texts`. German only.
 - TDD for model logic; the 77 existing tests stay green (update assertions only where this plan changes a format on purpose).
 - Default window 1024×720, minimum 640×520; `:compact` (w < 760 or h < 600) and `:wide` keep working.
-- Out of scope (R2/R3): Vienna map on the cover, district in the overline, percentile line, 2–3-word chip, mini-map, compare button, duel button, English.
+- Out of scope (R2/R3): „Am nächsten“ list of nearest places, Vienna map on the cover, district in the overline, percentile line, 2–3-word chip, mini-map, compare button, duel button, English.
 - Mockup CSS values to copy: content column max 928 px with 48 px side padding; start cover 400 px high, h1 52 px Source Serif 700 (max 720 px wide), lead 18 px (max 600 px); step card title 20 px serif 600, text 14 px; tile padding 16, title 18 px serif 600, text 13 px; slider rail 6 px, thumb 20 px with 2 px white ring and 1 px muted outline; slider grid 170 px | 1fr | 60 px, value bold right-aligned; bar row 170 px | 1fr | 330 px, gap 14, track 28 px; why band background `paper1` (#F3F1EF), title 22 px serif; footer 12 px, two parts left/right.
 
 ## Review Focus
@@ -232,20 +232,7 @@ void valueMovesUnderBarWhenCompact() {
 - [ ] **Step 4: Run full suite**; keyboard path check: Tab reaches „Warum 0?“, the disclosure and both buttons; Enter on „Warum 0?“ scrolls.
 - [ ] **Step 5: Commit** `git commit -m "Warum-Block offen, Gewichtung einklappbar"`
 
-### Task 10 (optional, R2 preview — only if Olha says yes): „Am nächsten“ list
-
-**Files:**
-- Create: `src/main/java/at/ac/hcw/Nearby.java` — `record Nearby(Place place, int meters)`
-- Modify: `ScoreCalculator.java`, `Controller.java`, `WhySidecar.java` or new `NearestList.java`, `ResultPage.java`, `messages_de.properties`, `app.css`
-- Test: `ScoreCalculatorTest.java`
-
-**Interfaces:**
-- Produces: `List<Nearby> ScoreCalculator.nearest(Stop stop, int radiusMeters, int limit)` — places within the radius sorted by distance, ties by name; duplicates by equal name + category removed; `Controller.nearest()` uses the current stop, 500 m, limit 5.
-
-- [ ] **Step 1: Test** with the existing fixture places: nearest returns at most 5, sorted ascending, all ≤ 500 m, empty for a stop without places.
-- [ ] **Step 2: Run** — Expected: FAIL. **Step 3:** implement with `Geo.distanceMeters`. **Step 4:** band becomes two columns 2fr | 3fr (compact: stacked); right column overline „AM NÄCHSTEN“, rows glyph | name | „44 m“ (muted, tabular). **Step 5:** full suite, commit `git commit -m "Liste der nächsten Orte"`.
-
-### Task 11: Final visual pass and docs
+### Task 10: Final visual pass and docs
 
 - [ ] **Step 1:** Screenshots (`-Dprism.order=sw`) of start, weights, search, Karlsplatz (Student:in), Bohattaweg, at 1024×720 and 640×520; compare side by side with mockup screens 1, 2, 5, 6; fix CSS deviations found.
 - [ ] **Step 2:** Review Focus items 1–5 checked by hand; note results in the ledger.
