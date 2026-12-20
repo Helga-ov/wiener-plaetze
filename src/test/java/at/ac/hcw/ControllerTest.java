@@ -131,4 +131,18 @@ class ControllerTest {
         NoSuchFileException e = assertThrows(NoSuchFileException.class, () -> new Model().load(dir));
         assertTrue(e.getMessage().contains("PARKINFOOGD"));
     }
+
+    @Test
+    void defaultWeightsActivateAusgewogen() {
+        assertEquals(Template.AUSGEWOGEN, controller.activeTemplate());
+        assertEquals("Eigene Gewichtung", controller.weightsLabel());
+    }
+
+    @Test
+    void manualChangeClearsActiveTile() {
+        controller.chooseTemplate(Template.STUDENT);
+        assertEquals(Template.STUDENT, controller.activeTemplate());
+        controller.changeWeight(Category.GRUEN, 50);
+        assertNull(controller.activeTemplate());
+    }
 }

@@ -48,6 +48,13 @@ public class Controller {
         return templateAdjusted ? template.label() + " (angepasst)" : template.label();
     }
 
+    public Template activeTemplate() {
+        if (template != null) {
+            return templateAdjusted ? null : template;
+        }
+        return isDefaultWeights() ? Template.AUSGEWOGEN : null;
+    }
+
     public boolean isDefaultWeights() {
         return weights.equals(Weights.equal());
     }
