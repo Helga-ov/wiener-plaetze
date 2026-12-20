@@ -4,5 +4,16 @@
 /build/classes/java/main/
 /build/classes/java/test/
 /.idea/
-/data/
+/data/*
+!/data/QUELLEN.md
+!/data/2026-12-07_wienerlinien-ogd-haltestellen.csv
+!/data/2026-12-07_wienerlinien-ogd-version.csv
+!/data/2026-12-07_PARKINFOOGD.json
+!/data/2026-12-07_SPIELPLATZPUNKTOGD.json
+!/data/2026-12-07_MUSEUMOGD.json
+!/data/2026-12-07_BUECHEREIOGD.json
+!/data/2026-12-07_SEHENSWUERDIGOGD.json
+!/data/2026-12-07_UNIVERSITAETOGD.json
+!/data/2026-12-07_VOLKSHOCHSCHULEOGD.json
+!/data/2026-12-07_MUSIKSINGSCHULEOGD.json
 /logs/
