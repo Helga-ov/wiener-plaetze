@@ -14,12 +14,17 @@ import javafx.util.Duration;
 public final class Anim {
 
     public static final Interpolator ENTER = Interpolator.SPLINE(0, 0, 0.2, 1);
+    private static final String COUNT_UP = "anim.countUp";
+
     public static final Interpolator STANDARD = Interpolator.SPLINE(0.4, 0, 0.2, 1);
 
     private Anim() {
     }
 
     public static void countUp(Label label, int from, int to, double millis, double delayMillis) {
+        if (label.getProperties().get(COUNT_UP) instanceof Timeline running) {
+            running.stop();
+        }
         label.setText(String.valueOf(to));
         if (Motion.reduced() || from == to) {
             return;
@@ -30,6 +35,7 @@ public final class Anim {
                 new KeyFrame(Duration.ZERO, new KeyValue(value, from)),
                 new KeyFrame(Duration.millis(millis), new KeyValue(value, to, ENTER)));
         timeline.setDelay(Duration.millis(delayMillis));
+        label.getProperties().put(COUNT_UP, timeline);
         label.setText(String.valueOf(from));
         timeline.play();
     }

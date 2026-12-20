@@ -46,7 +46,6 @@ public final class CategoryBar extends GridPane {
         add(trackBox, 1, 0);
         add(value, 1, 1);
         update(row);
-        Anim.growIn(fill, 0);
     }
 
     public void update(Row row) {
