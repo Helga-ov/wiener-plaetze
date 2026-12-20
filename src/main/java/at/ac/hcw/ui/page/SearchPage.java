@@ -88,7 +88,8 @@ public final class SearchPage {
         Label chip = Ui.text(controller.weightsChip(), "chip");
         javafx.application.Platform.runLater(input::requestFocus);
         return Page.withFooter(new SourceFooter(controller),
-                new TopBar(texts.get("app.wordmark")).withStep(texts.get("topbar.step", 2)),
+                new TopBar(texts.get("app.wordmark")).withHome(navigator::showWelcome).withHomeText(texts.get("topbar.home"))
+                        .withStep(texts.get("topbar.step", 2)),
                 Page.section(Page.column(
                         Ui.text(texts.get("search.overline").toUpperCase(texts.locale()), "type-overline"),
                         Ui.text(texts.get("search.title"), "type-h1"),

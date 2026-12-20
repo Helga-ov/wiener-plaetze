@@ -181,6 +181,23 @@
     -fx-font-size: 12px;
 }
 
+.wordmark-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: ink-900;
+    -fx-padding: 4px 0;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2px 0;
+}
+
+.wordmark-link:hover {
+    -fx-underline: true;
+}
+
+.wordmark-link:focused {
+    -fx-border-color: transparent transparent wagner-700 transparent;
+}
+
 .footer {
     -fx-border-color: paper-200 transparent transparent transparent;
     -fx-padding: 10px 48px;
