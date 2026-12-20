@@ -497,14 +497,6 @@
     -fx-padding: 8px 0;
 }
 
-.sidecar {
-    -fx-background-color: paper-100;
-    -fx-padding: 24px 48px;
-}
-
-.root:compact .sidecar {
-    -fx-padding: 20px 24px;
-}
 
 .score-zero .type-score-xl {
     -fx-text-fill: white;
@@ -585,25 +577,18 @@
     -fx-alignment: top-center;
 }
 
+.sidecar-box .sidecar {
+    -fx-max-width: 928px;
+}
+
 .root:compact .sidecar-box {
     -fx-padding: 16px 24px;
 }
 
-.sidecar {
-    -fx-max-width: 720px;
-}
 
 .sidecar > .title {
-    -fx-background-color: transparent;
     -fx-font-family: "Source Serif 4 Semibold", "Source Serif 4", Georgia, serif;
     -fx-font-size: 22px;
-    -fx-padding: 4px 0;
-}
-
-.sidecar > .content {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 8px 0 0 0;
 }
 
 .slider-disclosure > .title {

@@ -19,6 +19,8 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TitledPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public final class ResultPage {
@@ -77,10 +79,13 @@ public final class ResultPage {
 
         VBox sidecarBox = new VBox(sidecar);
         sidecarBox.getStyleClass().add("sidecar-box");
-        ZeroGroup zeros = new ZeroGroup(presentation.zeros(), texts, () -> {
-            sidecar.setExpanded(true);
-            Page.scrollTo(scroll, sidecarBox);
-        });
+        ZeroGroup zeros = new ZeroGroup(presentation.zeros(), texts, () -> Page.scrollTo(scroll, sidecarBox));
+
+        TitledPane disclosure = new TitledPane(texts.get("result.adjust"), panel);
+        disclosure.getStyleClass().add("slider-disclosure");
+        disclosure.setExpanded(false);
+
+        HBox actions = result.isEmpty() ? Ui.row(16, Ui.spacer(), other) : Ui.row(16, reset, Ui.spacer(), other);
 
         scroll = Page.scroll(
                 cover,
@@ -91,10 +96,9 @@ public final class ResultPage {
                         zeros)),
                 sidecarBox,
                 Page.section(Page.column(
-                        Ui.text(texts.get("result.adjust"), "type-h2"),
-                        panel,
+                        disclosure,
                         Ornaments.doubleRule(new SourceFooter(controller)),
-                        Ui.row(16, reset, Ui.spacer(), other))));
+                        actions)));
         return scroll;
     }
 }
