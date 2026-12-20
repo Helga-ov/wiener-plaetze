@@ -694,3 +694,8 @@
     -fx-border-color: wagner-700;
     -fx-border-width: 0 0 2px 0;
 }
+
+.double-rule .footer {
+    -fx-padding: 4px 0;
+    -fx-border-color: transparent;
+}
