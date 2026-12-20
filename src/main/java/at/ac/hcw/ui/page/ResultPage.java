@@ -10,15 +10,17 @@ import at.ac.hcw.ui.Ornaments;
 import at.ac.hcw.ui.RankedBars;
 import at.ac.hcw.ui.ScoreHero;
 import at.ac.hcw.ui.SourceFooter;
-import at.ac.hcw.ui.TopBar;
 import at.ac.hcw.ui.Ui;
 import at.ac.hcw.ui.WeightPanel;
 import at.ac.hcw.ui.WhySidecar;
 import at.ac.hcw.ui.ZeroGroup;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TitledPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public final class ResultPage {
@@ -42,23 +44,31 @@ public final class ResultPage {
         ScoreResult result = controller.calculate();
         ResultPresentation presentation = controller.present(result);
 
-        ScoreHero hero = new ScoreHero(result.total(), presentation.ratingText(), texts);
+        ScoreHero hero = new ScoreHero(result.total(), presentation.ratingWord(), presentation.ratingText(), texts);
         Label stopName = Ui.text(Ui.breakable(result.stop().name()), "type-cover");
         CoverBand cover = new CoverBand(result.isEmpty() ? "score-zero" : "cover-result",
                 Ui.text(texts.get("result.overline").toUpperCase(texts.locale()), "type-overline"),
                 stopName, hero);
 
         RankedBars bars = new RankedBars(presentation.rows(), texts);
+        bars.setCompact(navigator.compactProperty().get());
+        navigator.compactProperty().addListener((o, old, compact) -> bars.setCompact(compact));
         WhySidecar sidecar = new WhySidecar(presentation.why(), result.isEmpty(), texts);
-        Label weighting = Ui.text(controller.weightsChip().toUpperCase(texts.locale()), "type-overline");
+        Label weighting = Ui.text(controller.resultOverline().toUpperCase(texts.locale()), "type-overline");
+        Label title = Ui.text(texts.get("result.title"), "type-h1");
+        weighting.setMaxWidth(Double.MAX_VALUE);
+        title.setMaxWidth(Double.MAX_VALUE);
+        VBox heading = new VBox(8, Ornaments.quadratl(), weighting, title);
+        heading.getStyleClass().add("result-heading");
+        heading.setAlignment(Pos.TOP_CENTER);
 
         WeightPanel panel = new WeightPanel(controller, () -> {
             ScoreResult now = controller.calculate();
             ResultPresentation shown = controller.present(now);
-            hero.update(now.total(), shown.ratingText());
+            hero.update(now.total(), shown.ratingWord(), shown.ratingText());
             bars.update(shown.rows());
             sidecar.update(shown.why());
-            weighting.setText(controller.weightsChip().toUpperCase(texts.locale()));
+            weighting.setText(controller.resultOverline().toUpperCase(texts.locale()));
         });
 
         Button reset = Ui.link(texts.get("result.reset"), () -> {
@@ -69,26 +79,26 @@ public final class ResultPage {
 
         VBox sidecarBox = new VBox(sidecar);
         sidecarBox.getStyleClass().add("sidecar-box");
-        ZeroGroup zeros = new ZeroGroup(presentation.zeros(), texts, () -> {
-            sidecar.setExpanded(true);
-            Page.scrollTo(scroll, sidecarBox);
-        });
+        ZeroGroup zeros = new ZeroGroup(presentation.zeros(), texts, () -> Page.scrollTo(scroll, sidecarBox));
+
+        TitledPane disclosure = new TitledPane(texts.get("result.adjust"), panel);
+        disclosure.getStyleClass().add("slider-disclosure");
+        disclosure.setExpanded(false);
+
+        HBox actions = result.isEmpty() ? Ui.row(16, Ui.spacer(), other) : Ui.row(16, reset, Ui.spacer(), other);
 
         scroll = Page.scroll(
-                new TopBar(texts.get("app.wordmark")),
                 cover,
                 Ornaments.moserBand(),
-                Page.section(Ornaments.quadratl(), Page.column(
-                        weighting,
-                        Ui.text(texts.get("result.title"), "type-h1"),
+                Page.section(Page.column(
+                        heading,
                         bars,
                         zeros)),
                 sidecarBox,
                 Page.section(Page.column(
-                        Ui.text(texts.get("result.adjust"), "type-h2"),
-                        panel,
+                        disclosure,
                         Ornaments.doubleRule(new SourceFooter(controller)),
-                        Ui.row(16, reset, Ui.spacer(), other))));
+                        actions)));
         return scroll;
     }
 }

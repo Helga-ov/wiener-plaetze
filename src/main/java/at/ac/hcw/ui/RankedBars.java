@@ -34,6 +34,10 @@ public final class RankedBars extends VBox {
         order(rows);
     }
 
+    public void setCompact(boolean compact) {
+        bars.values().forEach(bar -> bar.setCompact(compact));
+    }
+
     public void update(List<Row> rows) {
         rows.forEach(row -> bars.get(row.category()).update(row));
         pending = rows;

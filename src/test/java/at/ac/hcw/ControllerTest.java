@@ -148,9 +148,9 @@ class ControllerTest {
 
     @Test
     void chipShowsActiveTemplateAndWeights() {
-        assertEquals("Ausgewogen · 25/25/25/25", controller.weightsChip());
+        assertEquals("Ausgewogen · 25 / 25 / 25 / 25", controller.weightsChip());
         controller.chooseTemplate(Template.STUDENT);
-        assertEquals("Student:in · 20/40/30/10", controller.weightsChip());
+        assertEquals("Student:in · 20 / 40 / 30 / 10", controller.weightsChip());
         controller.changeWeight(Category.GRUEN, 50);
         assertTrue(controller.weightsChip().startsWith("Student:in (angepasst) · "));
     }
@@ -158,14 +158,25 @@ class ControllerTest {
     @Test
     void chipForOwnWeighting() {
         controller.changeWeight(Category.GRUEN, 40);
-        assertTrue(controller.weightsChip().startsWith("Eigene Gewichtung · 40/"));
+        assertTrue(controller.weightsChip().startsWith("Eigene Gewichtung · 40 / "));
     }
 
     @Test
-    void footerContainsSourceDateAndDisclaimer() {
-        String footer = controller.footer();
-        assertTrue(footer.contains("data.wien.gv.at"));
-        assertTrue(footer.contains("2026-12-07"));
-        assertTrue(footer.contains("Kein offizielles Angebot der Stadt Wien"));
+    void resultOverlineNamesTemplate() {
+        controller.chooseTemplate(Template.STUDENT);
+        assertEquals("Vorlage Student:in · 20 / 40 / 30 / 10", controller.resultOverline());
+    }
+
+    @Test
+    void resultOverlineForOwnWeighting() {
+        controller.changeWeight(Category.GRUEN, 40);
+        assertTrue(controller.resultOverline().startsWith("Eigene Gewichtung · 40 / "));
+    }
+
+    @Test
+    void footerIsSplitIntoSourceAndDisclaimer() {
+        assertEquals("Datenquelle: Stadt Wien – data.wien.gv.at, Wiener Linien · CC BY 4.0 · Stand 07.12.2026",
+                controller.footerSource());
+        assertEquals("Kein offizielles Angebot der Stadt Wien", controller.footerDisclaimer());
     }
 }

@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 
 final class Page {
 
-    static final double COLUMN_WIDTH = 816;
+    static final double COLUMN_WIDTH = 1024;
 
     private Page() {
     }

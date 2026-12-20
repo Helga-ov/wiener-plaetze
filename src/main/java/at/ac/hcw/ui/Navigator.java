@@ -26,6 +26,7 @@ public final class Navigator {
     private final Stage stage;
     private final StackPane root = new StackPane();
     private final SimpleBooleanProperty wide = new SimpleBooleanProperty();
+    private final SimpleBooleanProperty compact = new SimpleBooleanProperty();
 
     public Navigator(Controller controller, Stage stage) {
         this.controller = controller;
@@ -35,6 +36,9 @@ public final class Navigator {
         Breakpoints.bind(scene, root);
         wide.set(Breakpoints.wide(WIDTH));
         scene.widthProperty().addListener((o, old, w) -> wide.set(Breakpoints.wide(w.doubleValue())));
+        compact.set(Breakpoints.compact(WIDTH, HEIGHT));
+        scene.widthProperty().addListener((o, old, w) -> compact.set(Breakpoints.compact(w.doubleValue(), scene.getHeight())));
+        scene.heightProperty().addListener((o, old, h) -> compact.set(Breakpoints.compact(scene.getWidth(), h.doubleValue())));
         Motion.reducedProperty().addListener((o, old, reduced) -> reducedStyle(reduced));
         reducedStyle(Motion.reduced());
         stage.setTitle(texts().get("app.title"));
@@ -57,6 +61,10 @@ public final class Navigator {
 
     public Texts texts() {
         return controller.texts();
+    }
+
+    public ReadOnlyBooleanProperty compactProperty() {
+        return compact;
     }
 
     public ReadOnlyBooleanProperty wideProperty() {

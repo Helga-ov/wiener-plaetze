@@ -6,6 +6,7 @@
     stone-700: #4D4842;
     ink-900: #1C1B19;
     night-950: #14211C;
+    cover-bg: wagner-800;
     wagner-50: #E9F0EC;
     wagner-700: #1F4D3F;
     wagner-800: #173B30;
@@ -42,7 +43,7 @@
 }
 
 .column {
-    -fx-max-width: 720px;
+    -fx-max-width: 1024px;
     -fx-padding: 0 48px;
 }
 
@@ -112,7 +113,7 @@
 }
 
 .cover {
-    -fx-background-color: night-950;
+    -fx-background-color: cover-bg;
     -fx-padding: 32px 48px;
 }
 
@@ -131,6 +132,18 @@
 
 .cover .lead {
     -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
+.moser-rule {
+    -fx-background-color: gold-500;
+    -fx-min-height: 2px;
+    -fx-pref-height: 2px;
+    -fx-max-height: 2px;
+}
+
+.cover .button {
+    -fx-border-color: white;
+    -fx-border-width: 2px;
 }
 
 .moser-a {
@@ -166,6 +179,23 @@
 .wordmark {
     -fx-font-weight: bold;
     -fx-font-size: 12px;
+}
+
+.wordmark-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: ink-900;
+    -fx-padding: 4px 0;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2px 0;
+}
+
+.wordmark-link:hover {
+    -fx-underline: true;
+}
+
+.wordmark-link:focus-visible {
+    -fx-border-color: transparent transparent wagner-700 transparent;
 }
 
 .footer {
@@ -298,7 +328,7 @@
     -fx-border-color: paper-200;
     -fx-border-radius: 8px;
     -fx-border-width: 1px;
-    -fx-padding: 12px 10px;
+    -fx-padding: 16px;
     -fx-cursor: hand;
     transition: -fx-border-color 150ms ease-out, -fx-background-color 150ms ease-out;
 }
@@ -307,7 +337,7 @@
     -fx-border-color: wagner-700;
 }
 
-.tile:focused {
+.tile:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 2px;
 }
@@ -320,7 +350,16 @@
 
 .tile .tile-title {
     -fx-font-family: "Source Serif 4 Semibold", "Source Serif 4", Georgia, serif;
-    -fx-font-size: 15px;
+    -fx-font-size: 18px;
+}
+
+.root:compact .tile .tile-title {
+    -fx-font-size: 16px;
+}
+
+.tile .type-caption {
+    -fx-font-size: 13px;
+    -fx-text-fill: stone-700;
 }
 
 .tile .tile-check {
@@ -357,6 +396,36 @@
 
 .slider .track {
     -fx-background-color: paper-200;
+}
+
+.slider-rail {
+    -fx-background-color: paper-200;
+    -fx-background-radius: 3px;
+    -fx-pref-height: 6px;
+}
+
+.slider-fill {
+    -fx-background-radius: 3px;
+}
+
+.slider-fill.cat-gruen { -fx-background-color: cat-gruen; }
+.slider-fill.cat-kultur { -fx-background-color: cat-kultur; }
+.slider-fill.cat-oeffi { -fx-background-color: cat-oeffi; }
+.slider-fill.cat-spielen { -fx-background-color: cat-spielen; }
+
+.filled-slider .slider .track {
+    -fx-background-color: transparent;
+}
+
+.filled-slider .slider .thumb {
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-padding: 10px;
+}
+
+.value-strong {
+    -fx-font-weight: bold;
+    -fx-alignment: center-right;
 }
 
 .slider-gruen { slider-color: cat-gruen; }
@@ -432,9 +501,23 @@
     -fx-opacity: 0.4;
 }
 
-.bar-value {
+.bar-value .bar-value-text {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
     -fx-font-size: 13px;
-    -fx-text-fill: stone-700;
+    -fx-fill: stone-700;
+}
+
+.bar-value .strong {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-weight: bold;
+    -fx-fill: ink-900;
+}
+
+.category-bar {
+    -fx-alignment: center-left;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
 }
 
 .zero-group {
@@ -447,14 +530,6 @@
     -fx-padding: 8px 0;
 }
 
-.sidecar {
-    -fx-background-color: paper-100;
-    -fx-padding: 24px 48px;
-}
-
-.root:compact .sidecar {
-    -fx-padding: 20px 24px;
-}
 
 .score-zero .type-score-xl {
     -fx-text-fill: white;
@@ -478,17 +553,46 @@
 
 .cover-start {
     -fx-min-height: 400px;
+    -fx-pref-height: 400px;
     -fx-alignment: center-left;
+}
+
+.cover-start .type-cover {
+    -fx-font-size: 52px;
+    -fx-max-width: 720px;
+}
+
+.root:compact .cover-start .type-cover {
+    -fx-font-size: 32px;
+}
+
+.cover-start .lead {
+    -fx-max-width: 600px;
+}
+
+.step-title {
+    -fx-font-family: "Source Serif 4 Semibold", "Source Serif 4", Georgia, serif;
+    -fx-font-size: 20px;
+}
+
+.step-text {
+    -fx-font-size: 14px;
 }
 
 .root:compact .cover-start {
     -fx-min-height: 280px;
+    -fx-pref-height: 280px;
 }
 
 .cover-result,
 .score-zero {
     -fx-min-height: 280px;
     -fx-alignment: center-left;
+}
+
+.result-heading .label {
+    -fx-alignment: center;
+    -fx-text-alignment: center;
 }
 
 .match {
@@ -506,25 +610,18 @@
     -fx-alignment: top-center;
 }
 
+.sidecar-box .sidecar {
+    -fx-max-width: 928px;
+}
+
 .root:compact .sidecar-box {
     -fx-padding: 16px 24px;
 }
 
-.sidecar {
-    -fx-max-width: 720px;
-}
 
 .sidecar > .title {
-    -fx-background-color: transparent;
     -fx-font-family: "Source Serif 4 Semibold", "Source Serif 4", Georgia, serif;
     -fx-font-size: 22px;
-    -fx-padding: 4px 0;
-}
-
-.sidecar > .content {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 8px 0 0 0;
 }
 
 .slider-disclosure > .title {
@@ -534,6 +631,27 @@
 
 .tile-check {
     -fx-min-width: 16px;
+}
+
+.rating-line .rating-word {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-fill: gold-400;
+}
+
+.rating-line .rating-rest {
+    -fx-font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    -fx-font-size: 18px;
+    -fx-fill: white;
+}
+
+.score-zero .type-cover {
+    -fx-font-size: 40px;
+}
+
+.root:compact .score-zero .type-cover {
+    -fx-font-size: 32px;
 }
 
 .score-hero .lead {
@@ -558,28 +676,26 @@
     -fx-padding: 6px 12px;
 }
 
-.category-bar:focused,
-.score-hero:focused {
+.category-bar:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
 }
 
-.cover .score-hero:focused {
-    -fx-border-color: gold-400;
-    -fx-border-width: 3px;
-    -fx-border-insets: -2px;
-}
-
-.btn-primary:focused,
-.btn-secondary:focused {
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
     -fx-border-color: ink-900;
     -fx-border-width: 2px;
     -fx-border-insets: -4px;
     -fx-border-radius: 999px;
 }
 
-.btn-text:focused {
+.btn-text:focus-visible {
     -fx-border-color: wagner-700;
     -fx-border-width: 0 0 2px 0;
+}
+
+.double-rule .footer {
+    -fx-padding: 4px 0;
+    -fx-border-color: transparent;
 }

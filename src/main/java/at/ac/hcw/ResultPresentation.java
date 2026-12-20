@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public record ResultPresentation(String ratingText, List<Row> rows, List<Category> zeros, List<String> why) {
+public record ResultPresentation(String ratingText, String ratingWord, List<Row> rows, List<Category> zeros, List<String> why) {
 
     static final int STRONG = 80;
     static final int WEAK = 40;
@@ -27,6 +27,7 @@ public record ResultPresentation(String ratingText, List<Row> rows, List<Categor
         String audience = active == null ? "" : texts.audience(active);
         return new ResultPresentation(
                 ratingText(result, audience, texts),
+                result.isEmpty() ? "" : texts.get("rating." + Rating.of(result.total()).name()),
                 rows(result, weights, texts),
                 zeros(result),
                 why(result, weights, audience, texts));

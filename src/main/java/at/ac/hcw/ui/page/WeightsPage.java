@@ -71,7 +71,8 @@ public final class WeightsPage {
 
         afterChange();
         return Page.withFooter(new SourceFooter(controller),
-                new TopBar(texts.get("app.wordmark")),
+                new TopBar(texts.get("app.wordmark")).withHome(navigator::showWelcome).withHomeText(texts.get("topbar.home"))
+                        .withStep(texts.get("topbar.step", 1)),
                 Page.section(Page.column(
                         Ui.text(texts.get("weights.overline").toUpperCase(texts.locale()), "type-overline"),
                         Ui.text(texts.get("weights.title"), "type-h1"),
